@@ -45,7 +45,8 @@ pub fn state_envelope(data: &[u8]) {
     let ids: Vec<u32> = state.params.iter().map(|(id, _)| *id).collect();
     let values: Vec<f64> = state.params.iter().map(|(_, v)| *v).collect();
     let extra = state.extra.clone().unwrap_or_default();
-    let rewritten = serialize_state(found, &ids, &values, &extra);
+    let persist = state.persist.clone();
+    let rewritten = serialize_state(found, &ids, &values, &extra, &persist);
     match parse_state(&rewritten, found) {
         StateParse::Ok(reparsed) => {
             assert_eq!(reparsed.params.len(), state.params.len());
@@ -56,6 +57,7 @@ pub fn state_envelope(data: &[u8]) {
                 assert_eq!(v_a.to_bits(), v_b.to_bits());
             }
             assert_eq!(reparsed.extra.unwrap_or_default(), extra);
+            assert_eq!(reparsed.persist, persist);
         }
         _ => panic!("re-serialized envelope failed to parse"),
     }
