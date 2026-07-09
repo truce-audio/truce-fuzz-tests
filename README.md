@@ -2,8 +2,9 @@
 
 Fuzz harnesses and seed corpus for [truce](https://github.com/truce-audio/truce),
 covering every parser that eats bytes truce didn't write: state
-envelopes, `.trucepreset` containers, MIDI short messages, UMP
-decode, and SysEx reassembly. Each harness holds oracles
+envelopes, `.trucepreset` containers, preset location URIs, MIDI
+short messages, UMP decode, and SysEx reassembly. Each harness holds
+oracles
 (round-trips, encoder/parser agreement), not just crash checks.
 
 Consumed by checking this repo out at `fuzz/` inside a truce

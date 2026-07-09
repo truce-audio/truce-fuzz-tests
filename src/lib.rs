@@ -14,6 +14,7 @@ use truce_core::ump::{
     encode_ump_channel_voice_2, sysex7_packet_count,
 };
 use truce_utils::preset::{parse_preset_file, parse_preset_meta, write_preset_file};
+use truce_utils::presets::parse_preset_uri;
 use truce_utils::state::{StateParse, deserialize_state, parse_state, serialize_state};
 
 /// Host session blobs. First 8 bytes steer the expected plugin id so
@@ -74,6 +75,35 @@ pub fn preset_container(data: &[u8]) {
             parse_preset_file(&rewritten).expect("writer output must parse");
         assert_eq!(reparsed_envelope, envelope);
     }
+}
+
+/// Preset location URIs (`truce-preset://<vendor>/<plugin>/<uuid>`) a
+/// CLAP host persists and hands back through the `PresetStore` selector.
+///
+/// Fixpoint oracle: whatever the parser accepts, its own segments must
+/// (a) satisfy the structure the parser guarantees - three non-empty
+/// pieces, the first two free of the `/` it splits on - and (b) reassemble
+/// into a canonical URI that re-parses to the identical triple.
+pub fn preset_uri(data: &[u8]) {
+    let uri = String::from_utf8_lossy(data);
+    let Some((vendor, plugin, uuid)) = parse_preset_uri(&uri) else {
+        return;
+    };
+    assert!(
+        !vendor.is_empty() && !plugin.is_empty() && !uuid.is_empty(),
+        "parser returned an empty segment",
+    );
+    // vendor and plugin are `/`-delimited segments, so they can't span a
+    // separator; the uuid takes the whole remainder and may contain `/`.
+    assert!(!vendor.contains('/'), "vendor spans a '/' boundary");
+    assert!(!plugin.contains('/'), "plugin spans a '/' boundary");
+
+    let rebuilt = format!("truce-preset://{vendor}/{plugin}/{uuid}");
+    assert_eq!(
+        parse_preset_uri(&rebuilt),
+        Some((vendor, plugin, uuid)),
+        "parse is not a fixpoint on its own segments",
+    );
 }
 
 /// 3-byte MIDI short messages + the byte-stream parser.

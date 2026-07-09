@@ -18,6 +18,7 @@ fn main() {
     let targets: &[Target] = &[
         ("state_envelope", truce_fuzz::state_envelope),
         ("preset_container", truce_fuzz::preset_container),
+        ("preset_uri", truce_fuzz::preset_uri),
         ("midi_short", truce_fuzz::midi_short),
         ("ump_decode", truce_fuzz::ump_decode),
         ("sysex_assembler", truce_fuzz::sysex_assembler),

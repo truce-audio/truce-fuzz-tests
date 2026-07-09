@@ -32,6 +32,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "preset_uri"
+path = "fuzz_targets/preset_uri.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "midi_short"
 path = "fuzz_targets/midi_short.rs"
 test = false
